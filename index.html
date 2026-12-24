@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>The Ninth Landing</title>
+<link rel="stylesheet" href="style.css">
+<script>
+// Shows errors on screen so they can be screenshotted on an iPhone.
+function showError(m){var e=document.getElementById('err');if(e){e.hidden=false;e.textContent+=m+'\n';}}
+addEventListener('error',function(e){showError(e.message||('Could not load '+(e.target.src||e.target.href||'a file')));},true);
+addEventListener('unhandledrejection',function(e){showError(String(e.reason&&e.reason.message||e.reason));});
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="boot">Lighting the lamps…</div>
+
+<div id="menu">
+  <p class="kicker">A two-player descent</p>
+  <h1>The Ninth Landing</h1>
+  <div class="row"><button id="create" class="primary">Create room</button></div>
+  <div class="row"><input id="code" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="join">Join / rejoin</button></div>
+  <button id="preview" class="link">Look around alone (preview)</button>
+  <p id="status" role="status"></p>
+</div>
+
+<div id="hud" hidden>
+  <div id="stickZone"></div><div id="lookZone"></div>
+  <div id="stickBase"><div id="knob"></div></div>
+  <header><div><b id="who"></b><span id="roomTag"></span></div><div><button id="saver">60 fps</button><button id="share">Invite</button></div></header>
+  <div id="pad"><button id="ping">Ping</button><button id="use">Lamp</button><button id="jump">Jump</button></div>
+  <div id="wait" hidden><p id="waitText"></p></div>
+  <div id="end" hidden><h2>The door wakes</h2><p>You reached the end of the Stage 2 prototype.<br>Tap to keep exploring.</p></div>
+</div>
+<div id="toast"></div>
+<pre id="err" hidden></pre>
+<script type="module" src="main.js"></script>
+</body>
+</html>

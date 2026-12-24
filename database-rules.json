@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        "players": {
+          "$slot": {
+            ".write": "auth != null && ($slot === 'p1' || $slot === 'p2') && (!data.exists() || data.child('uid').val() === auth.uid) && newData.child('uid').val() === auth.uid"
+          }
+        },
+        "pos": {
+          "$slot": {
+            ".write": "auth != null && root.child('rooms/' + $code + '/players/' + $slot + '/uid').val() === auth.uid"
+          }
+        },
+        "world": {
+          ".write": "auth != null && root.child('rooms/' + $code + '/players/p1/uid').val() === auth.uid"
+        }
+      }
+    }
+  }
+}
