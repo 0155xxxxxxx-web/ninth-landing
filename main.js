@@ -111,7 +111,7 @@ $('share').onclick = async () => {
 $('code').value = cleanCode(new URLSearchParams(location.search).get('room'));
 
 // ---- loop ----
-let last = performance.now(), sendClock = 0, frames = 0, slow = 0, stepClock = 0, pingN = Date.now();
+let last = performance.now(), sendClock = 0, frames = 0, slow = 0, fast = 0, stepClock = 0, pingN = Date.now();
 const camPos = new THREE.Vector3(0, 6, 18), look = new THREE.Vector3(0, 1, 0);
 function frame(now) {
   requestAnimationFrame(frame);
@@ -120,11 +120,11 @@ function frame(now) {
   const t = now / 1000, me = players[role];
 
   if (playing) {
-    frames++; if (raw > (saver ? 0.045 : 0.022)) slow++;
+    frames++; if (raw > 0.04) slow++; else if (raw < 0.02) fast++;
     if (frames >= 90) {
       if (slow > 45 && tier > 0) { tier--; applyQuality(); }
-      else if (slow < 3 && tier < 3) { tier++; applyQuality(); }
-      frames = slow = 0;
+      else if (fast > 85 && tier < 3) { tier++; applyQuality(); }
+      frames = slow = fast = 0;
     }
   }
   const paused = playing && !preview && (!partnerOnline || !connected) && !state.done;
@@ -139,10 +139,11 @@ function frame(now) {
     me.use = holding ? usable : '';
     sfx.humming(holding && role === 'p1');
     if (!paused) {
-      const input = { mx: c.x * cos + c.y * sin, mz: -c.x * sin + c.y * cos, jump: c.jump, holding };
+      const input = { mx: c.x * cos + c.y * sin, mz: -c.x * sin + c.y * cos, jump: c.jump > 0, holding };
+      c.jump = Math.max(0, c.jump - dt);
       const was = me.grounded;
       if (L.step(me, input, state, role, dt) === 'fell') { sfx.fall(); toast('The well returns you to the last landing'); }
-      if (was && !me.grounded && me.vy > 0) sfx.jump();
+      if (was && !me.grounded && me.vy > 0) { sfx.jump(); c.jump = 0; }
       if (me.moving && me.grounded && (stepClock += dt) > 0.33) { stepClock = 0; sfx.step(); }
     }
     if (c.ping) { c.ping = false; me.ping = { x: me.x, z: me.z, n: ++pingN }; showPing(me.ping); }
@@ -175,8 +176,9 @@ function frame(now) {
 
   if (playing) {
     const d = 6.4, cp = Math.cos(controls.pitch);
-    const goal = new THREE.Vector3(me.x + Math.sin(controls.yaw) * cp * d, Math.max(me.y, -1) + 1.4 + Math.sin(controls.pitch) * d, me.z + Math.cos(controls.yaw) * cp * d);
-    camPos.lerp(goal, Math.min(1, dt * 6)); look.lerp(new THREE.Vector3(me.x, Math.max(me.y, -2) + 1.2, me.z), Math.min(1, dt * 10));
+    const goal = new THREE.Vector3(me.x + Math.sin(controls.yaw) * cp * d, Math.max(Math.min(me.y, 0), -1) + 1.4 + Math.sin(controls.pitch) * d, me.z + Math.cos(controls.yaw) * cp * d);
+    goal.x = Math.max(-6.5, Math.min(6.5, goal.x)); goal.z = Math.max(-42, goal.z);
+    camPos.lerp(goal, Math.min(1, dt * 6)); look.lerp(new THREE.Vector3(me.x, Math.max(me.y * 0.35, -2) + 1.2, me.z), Math.min(1, dt * 10));
   } else {   // cinematic menu drift
     camPos.set(Math.sin(t * 0.12) * 4, 4.6 + Math.sin(t * 0.17), 13); look.set(0, 0.5, -12);
   }

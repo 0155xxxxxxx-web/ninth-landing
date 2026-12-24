@@ -1,6 +1,6 @@
 // Touch: left half = movement stick, right half = camera. Keyboard works too.
 export function makeControls(stickZone, lookZone, knob, base, buttons) {
-  const s = { x: 0, y: 0, yaw: 0, pitch: 0.38, jump: false, holding: false, ping: false };
+  const s = { x: 0, y: 0, yaw: 0, pitch: 0.38, jump: 0, holding: false, ping: false };
   let stick = null, look = null;
   const reset = () => { stick = look = null; s.x = s.y = 0; s.holding = false; base.style.opacity = 0; };
   stickZone.addEventListener('pointerdown', e => {
@@ -25,13 +25,13 @@ export function makeControls(stickZone, lookZone, knob, base, buttons) {
     el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); down(); });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, up);
   };
-  press(buttons.jump, () => s.jump = true, () => s.jump = false);
+  press(buttons.jump, () => s.jump = 0.15, () => {});
   press(buttons.use, () => s.holding = true, () => s.holding = false);
   press(buttons.ping, () => s.ping = true, () => {});
   const keys = new Set();
   const sync = () => { s.x = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0); s.y = (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0); };
-  addEventListener('keydown', e => { keys.add(e.key); sync(); if (e.key === ' ') s.jump = true; if (e.key === 'e') s.holding = true; });
-  addEventListener('keyup', e => { keys.delete(e.key); sync(); if (e.key === ' ') s.jump = false; if (e.key === 'e') s.holding = false; });
+  addEventListener('keydown', e => { keys.add(e.key); sync(); if (e.key === ' ' && !e.repeat) s.jump = 0.15; if (e.key === 'e') s.holding = true; });
+  addEventListener('keyup', e => { keys.delete(e.key); sync(); if (e.key === 'e') s.holding = false; });
   document.addEventListener('visibilitychange', reset);
   document.addEventListener('gesturestart', e => e.preventDefault());
   return s;

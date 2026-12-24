@@ -30,6 +30,19 @@ export function supported(world, x, z) {
 }
 export function landingIndex(z) { return LANDINGS.findIndex(l => z >= l.z0 && z <= l.z1); }
 
+// Solid objects as circles: pillars, lamp posts and bell frames.
+export const SOLIDS = [
+  ...LANDINGS.flatMap(l => [l.z0 + 0.7, l.z1 - 0.7].flatMap(z => [-5.3, 5.3].map(x => ({ x, z, r: 0.8 })))),
+  ...Object.values(USABLES).map(u => ({ x: u.x + Math.sign(u.x) * 0.95, z: u.z, r: u.kind === 'bell' ? 0.8 : 0.5 }))
+];
+export function pushOut(x, z) {
+  for (let pass = 0; pass < 2; pass++) for (const s of SOLIDS) {
+    const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
+    if (d > 0 && d < s.r) { x = s.x + dx / d * s.r; z = s.z + dz / d * s.r; }
+  }
+  return [Math.max(-HALF_W + 0.4, Math.min(HALF_W - 0.4, x)), z];
+}
+
 export function newPlayer(role) {
   const s = LANDINGS[0].spawn[role];
   return { x: s.x, y: 0, z: s.z, vy: 0, r: Math.PI, cp: 0, moving: false, grounded: true };
@@ -41,12 +54,13 @@ export function step(p, input, world, role, dt) {
   let x = p.x + mx * SPEED * dt, z = p.z + mz * SPEED * dt;
   x = Math.max(-HALF_W + 0.4, Math.min(HALF_W - 0.4, x));
   z = Math.max(-41.5, Math.min(9.5, z));
+  [x, z] = pushOut(x, z);
   // Below floor level you cannot walk into the side of a landing.
   if (p.y < -0.3 && supported(world, x, z)) { x = p.x; z = p.z; }
   p.x = x; p.z = z;
   if (p.moving) p.r = Math.atan2(mx, mz);
   const floor = supported(world, p.x, p.z) && p.y >= -0.3;
-  if (floor && p.vy <= 0) {
+  if (floor && p.y <= 0.001 && p.vy <= 0) {
     p.y = 0; p.vy = 0; p.grounded = true;
     if (input.jump && !input.holding) { p.vy = JUMP; p.grounded = false; }
   } else p.grounded = false;
